@@ -10,3 +10,7 @@ wheels/
 .venv
 
 .env
+
+fantasy_draft.db
+
+*.ipynb

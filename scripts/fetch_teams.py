@@ -6,31 +6,25 @@ from db import schema
 
 load_dotenv()
 
+league = League(
+    league_id=int(os.environ["LEAGUE_ID"]),
+    year=2026,
+    espn_s2=os.environ["ESPN_S2"],
+    swid=os.environ["SWID"]
+)
+
 connection = schema.get_connection()
 
-for year in range(2026, 2013, -1):
-    league = League(
-        league_id=int(os.environ["LEAGUE_ID"]),
-        year=year,
-        espn_s2=os.environ["ESPN_S2"],
-        swid=os.environ["SWID"]
-    )
-
+try:
     current_year_teams = league.teams
 
-    formatted_teams = [(team.team_name, team.owners[0].firstname, team.owners[0].lastname) for team in current_year_teams]
+    formatted_teams = [(team.owners[0]['firstName'] + team.owners[0]['lastName'], team.team_name, team.team_id) for team in current_year_teams]
 
-    try:
-        if (year == 2026):
-            connection.executemany(
-                "INSERT INTO teams (owner_name, team_name) VALUES (?, ?))"
-            )
+    connection.executemany(
+        "INSERT INTO teams (owner_name, team_name, team_external_id) VALUES (?, ?, ?)",
+        formatted_teams
+    )
 
-        connection.executemany(
-            "INSERT INTO team_map (team_map_name, owner_first_name, owner_last_name) VALUES (?, ?, ?)",
-            formatted_teams
-        )
-
-        connection.commit()
-    finally:
-        connection.close()
+    connection.commit()
+finally:
+    connection.close()

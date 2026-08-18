@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS teams (
     team_id INTEGER PRIMARY KEY,
     owner_name TEXT,
     team_name TEXT,
-    current_year_draft_position INTEGER
+    current_year_draft_position INTEGER,
+    team_external_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS current_year_player_pool (
@@ -33,14 +34,15 @@ CREATE TABLE IF NOT EXISTS draft_history (
     team_id INTEGER REFERENCES teams(team_id),
     player_position TEXT,
     round INTEGER,
-    pick INTEGER
+    pick INTEGER,
+    player_name TEXT
 );
 
-CREATE TABLE IF NOT EXISTS team_map (
-    team_map_id INTEGER PRIMARY KEY,
-    team_map_name TEXT,
-    owner_first_name TEXT,
-    owner_last_name TEXT
+CREATE TABLE IF NOT EXISTS standings_history (
+    standing_id INTEGER PRIMARY KEY,
+    team_id INTEGER REFERENCES teams(team_id),
+    standings_position INTEGER,
+    year INTEGER
 )
 """
 
